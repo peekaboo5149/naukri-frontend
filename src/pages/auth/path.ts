@@ -1,0 +1,6 @@
+export const LOGIN_ROUTE = '/login'
+export const REGISTER_ROUTE = '/register'
+export const FORGOT_PASSWORD_ROUTE = '/forgot-password'
+export const VERIFY_OTP_ROUTE = '/verify-otp'
+export const PASSWORD_CHANGE_ROUTE = '/password-change'
+export const MAIL_VERIFICATION_SUCCESS_ROUTE = '/mail-verification-success'
