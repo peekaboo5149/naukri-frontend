@@ -1,4 +1,5 @@
-import LoadingOverlay from '@/components/LoadingOverlay'
+import LoadingOverlay from '@/components/custom/LoadingOverlay'
+import { PasswordField } from '@/components/custom/PasswordField'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -14,14 +15,13 @@ import { cn, showToast } from '@/lib/utils'
 import { useGSAP } from '@gsap/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import gsap from 'gsap'
-import { Eye, EyeOff } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useForm, type SubmitHandler } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { FORGOT_PASSWORD_ROUTE, REGISTER_ROUTE } from './path'
 
-const loginSchema = z.object({
+const LoginUserSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z
     .string()
@@ -29,10 +29,9 @@ const loginSchema = z.object({
     .max(20, 'Password too long'),
 })
 
-type LoginSchemaType = z.infer<typeof loginSchema>
+type LoginUserSchemaType = z.infer<typeof LoginUserSchema>
 
 const LoginPage = () => {
-  const [showPassword, setShowPassword] = useState<boolean>(false)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
@@ -41,33 +40,27 @@ const LoginPage = () => {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-    watch,
-  } = useForm<LoginSchemaType>({
-    resolver: zodResolver(loginSchema),
+  } = useForm<LoginUserSchemaType>({
+    resolver: zodResolver(LoginUserSchema),
   })
 
-  const watchErrors = watch(['email', 'password'])
-
   useGSAP(() => {
-    if (errors.email && emailRef.current) {
-      gsap.fromTo(
-        emailRef.current,
-        { x: -6 },
-        { x: 6, duration: 0.1, yoyo: true, repeat: 5, ease: 'power1.inOut' }
-      )
+    const shake = (ref: React.RefObject<HTMLDivElement | null>) => {
+      if (ref.current) {
+        gsap.fromTo(
+          ref.current,
+          { x: -6 },
+          { x: 6, duration: 0.1, yoyo: true, repeat: 5, ease: 'power1.inOut' }
+        )
+      }
     }
 
-    if (errors.password && passwordRef.current) {
-      gsap.fromTo(
-        passwordRef.current,
-        { x: -6 },
-        { x: 6, duration: 0.1, yoyo: true, repeat: 5, ease: 'power1.inOut' }
-      )
-    }
-  }, [watchErrors])
+    if (errors.email) shake(emailRef)
+    if (errors.password) shake(passwordRef)
+  }, [errors])
 
-  const onSubmit: SubmitHandler<LoginSchemaType> = async (
-    data: LoginSchemaType
+  const onSubmit: SubmitHandler<LoginUserSchemaType> = async (
+    data: LoginUserSchemaType
   ) => {
     try {
       const res = await authenticate(data.email, data.password)
@@ -131,7 +124,7 @@ const LoginPage = () => {
                       </p>
                     )}
                   </div>
-                  <div className='grid gap-1.5'>
+                  {/* <div className='grid gap-1.5'>
                     <div className='flex items-center justify-between'>
                       <Label htmlFor='password' className='text-white'>
                         Password
@@ -179,7 +172,24 @@ const LoginPage = () => {
                     >
                       Forgot your password?
                     </Link>
-                  </div>
+                  </div> */}
+                  <PasswordField
+                    id='password'
+                    label='Password'
+                    ref={(el) => {
+                      register('password').ref(el)
+                      passwordRef.current = el
+                    }}
+                    register={register('password')}
+                    error={errors.password}
+                  >
+                    <Link
+                      to={FORGOT_PASSWORD_ROUTE}
+                      className='text-xs flex justify-end underline-offset-4 hover:text-blue-400 text-white'
+                    >
+                      Forgot your password?
+                    </Link>
+                  </PasswordField>
                   <div className='flex flex-col gap-2'>
                     <Button
                       disabled={isSubmitting}
