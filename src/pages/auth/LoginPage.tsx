@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { authenticate } from '@/helper/auth'
+import { loginWithEmail, loginWithGoogle } from '@/firebase/auth'
 import { cn, showToast } from '@/lib/utils'
 import { useGSAP } from '@gsap/react'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -63,7 +63,7 @@ const LoginPage = () => {
     data: LoginUserSchemaType
   ) => {
     try {
-      const res = await authenticate(data.email, data.password)
+      const res = await loginWithEmail(data.email, data.password)
       console.log('data', res)
 
       if (res.code !== 200) {
@@ -124,55 +124,6 @@ const LoginPage = () => {
                       </p>
                     )}
                   </div>
-                  {/* <div className='grid gap-1.5'>
-                    <div className='flex items-center justify-between'>
-                      <Label htmlFor='password' className='text-white'>
-                        Password
-                      </Label>
-                    </div>
-
-                    <div className='relative'>
-                      <Input
-                        id='password'
-                        {...register('password')}
-                        ref={(el) => {
-                          register('password').ref(el)
-                          passwordRef.current = el
-                        }}
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder='••••••••'
-                        required
-                        className={cn(
-                          'pr-10 text-white placeholder:text-gray-400 focus:ring-0',
-                          errors.password
-                            ? 'border-red-500 focus:border-red-500'
-                            : 'focus:border-blue-400'
-                        )}
-                      />
-                      <button
-                        type='button'
-                        onClick={() => setShowPassword(!showPassword)}
-                        className='absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white'
-                      >
-                        {showPassword ? (
-                          <EyeOff className='w-5 h-5' />
-                        ) : (
-                          <Eye className='w-5 h-5' />
-                        )}
-                      </button>
-                      {errors.password && (
-                        <p className='text-red-400 text-xs mt-0.5'>
-                          {errors.password.message}
-                        </p>
-                      )}
-                    </div>
-                    <Link
-                      to={FORGOT_PASSWORD_ROUTE}
-                      className='text-xs flex justify-end underline-offset-4 hover:text-blue-400 text-white'
-                    >
-                      Forgot your password?
-                    </Link>
-                  </div> */}
                   <PasswordField
                     id='password'
                     label='Password'
@@ -199,9 +150,28 @@ const LoginPage = () => {
                       Login
                     </Button>
                     <Button
+                      type='button'
                       disabled={isSubmitting}
                       variant='outline'
                       className='w-full border-black-500 text-black-500 hover:bg-red-500 hover:text-white hover:border-red-500 hover:shadow-lg hover:scale-[1.02] transition-all duration-300'
+                      onClick={async () => {
+                        try {
+                          const res = await loginWithGoogle()
+                          if (res.code === 200) {
+                            showToast(
+                              `Welcome ${res.response!.displayName || 'User'}!`
+                            )
+                            console.log('Google user:', res.response)
+                          } else {
+                            showToast(res.error!.message)
+                          }
+                        } catch (err: any) {
+                          showToast(
+                            err.message ||
+                              'Something went wrong with Google Sign-In'
+                          )
+                        }
+                      }}
                     >
                       Login with Google
                     </Button>
